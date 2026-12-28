@@ -5,83 +5,284 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>برامج استبدالات الأتمتة</title>
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: Tahoma, Arial, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 12px; }
-    .box { max-width: 920px; margin: auto; background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px; }
-    h1 { font-size: 18px; margin: 0 0 12px; }
-    .wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin: 10px 0; min-width: 560px; }
-    th, td { border: 1px solid #30363d; padding: 8px; text-align: center; font-size: 14px; }
-    th, tfoot td { background: #21262d; font-weight: bold; }
-    input[type="number"] { width: 76px; background: #0d1117; color: #fff; border: 1px solid #30363d; border-radius: 5px; padding: 6px; text-align: center; font-size: 14px; }
-    input.note { width: 170px; background: #0d1117; color: #fff; border: 1px solid #30363d; border-radius: 5px; padding: 6px; text-align: right; font-size: 14px; }
-    textarea { width: 100%; height: 185px; background: #0d1117; color: #fff; border: 1px solid #30363d; border-radius: 8px; padding: 10px; font-family: inherit; font-size: 13px; margin-top: 8px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    button { padding: 10px 14px; border: 0; border-radius: 7px; font-weight: bold; cursor: pointer; font-size: 14px; }
-    .wa { background: #238636; color: #fff; }
-    .cp { background: #2f81f7; color: #fff; }
-    .pdf { background: #8957e5; color: #fff; }
-    .rst { background: #6e7681; color: #fff; }
-    .msg { font-size: 12px; color: #8b949e; margin-top: 6px; min-height: 18px; }
+    :root {
+      --brand-primary: #003b73;
+      --brand-secondary: #005b9f;
+      --brand-accent: #f2a900;
+      --brand-light: #eef4fa;
+      --ok-bg: #eaf7ee;
+      --ok-border: #238636;
+      --warn-bg: #fff8e6;
+      --warn-border: #d29922;
+      --line: #cbd5e1;
+      --text: #0f172a;
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #e2e8f0;
+      color: var(--text);
+      margin: 0;
+      padding: 14px;
+    }
+
+    .sheet {
+      max-width: 920px;
+      margin: auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    .report-header {
+      background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+      color: #ffffff;
+      padding: 20px 22px;
+      border-bottom: 4px solid var(--brand-accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .report-header h1 {
+      font-size: 22px;
+      margin: 0 0 4px;
+    }
+    .report-header .sub {
+      font-size: 13px;
+      margin: 0;
+      opacity: 0.92;
+    }
+    .header-meta {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: right;
+    }
+
+    .content { padding: 18px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--brand-primary);
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .kpi.ok { border-top-color: var(--ok-border); background: var(--ok-bg); }
+    .kpi.warn { border-top-color: var(--warn-border); background: var(--warn-bg); }
+    .kpi .lbl { font-size: 12px; font-weight: bold; color: #334155; margin-bottom: 4px; }
+    .kpi .val { font-size: 24px; font-weight: bold; color: var(--brand-primary); }
+    .kpi.ok .val { color: #166534; }
+    .kpi.warn .val { color: #92400e; }
+
+    .wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      background: #ffffff;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 9px 8px;
+      text-align: center;
+      font-size: 14px;
+    }
+    th {
+      background: var(--brand-primary);
+      color: #ffffff;
+      font-weight: bold;
+    }
+    tbody tr:nth-child(even) { background: var(--brand-light); }
+    td.day { font-weight: bold; color: var(--brand-primary); white-space: nowrap; }
+    tfoot td {
+      background: #e2e8f0;
+      color: var(--brand-primary);
+      font-weight: bold;
+      border-top: 3px solid var(--brand-accent);
+    }
+
+    input[type="number"] {
+      width: 78px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 6px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text);
+      background: #ffffff;
+    }
+    input.note {
+      width: 100%;
+      min-width: 150px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 6px 8px;
+      text-align: right;
+      font-size: 14px;
+      color: var(--text);
+      background: #ffffff;
+    }
+    input:focus {
+      outline: 2px solid var(--brand-secondary);
+      border-color: var(--brand-secondary);
+    }
+
+    .controls { margin-top: 16px; }
+    textarea {
+      width: 100%;
+      height: 165px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #f8fafc;
+      color: var(--text);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .wa { background: #16a34a; color: #fff; }
+    .cp { background: #2563eb; color: #fff; }
+    .pdf { background: var(--brand-primary); color: #fff; border-bottom: 3px solid var(--brand-accent); }
+    .rst { background: #64748b; color: #fff; }
+    .msg { font-size: 12px; color: #475569; margin-top: 8px; min-height: 18px; }
+
+    .report-footer {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 2px solid var(--brand-primary);
+      font-size: 12px;
+      color: #475569;
+      text-align: center;
+    }
+
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
-      body { background: #fff; color: #000; padding: 0; }
-      .box { border: 0; background: #fff; max-width: 100%; padding: 0; }
-      th, td { border-color: #444; color: #000; }
-      th, tfoot td { background: #f0f0f0; }
+      body { background: #ffffff; padding: 0; }
+      .sheet { box-shadow: none; border-radius: 8px; }
+      .controls, .msg { display: none !important; }
+      .wrap { overflow: visible; }
+      table { min-width: 0; }
       input[type="number"], input.note {
         border: 0;
         background: transparent;
-        color: #000;
-        width: auto;
         padding: 0;
+        width: auto;
+        min-width: 0;
       }
-      textarea, .actions, .msg { display: none !important; }
-      .wrap { overflow: visible; }
-      table { min-width: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>برامج استبدالات الأتمتة - التقرير الأسبوعي</h1>
-    <div class="wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>اليوم</th>
-            <th>الإجمالي</th>
-            <th>المعتمد</th>
-            <th>غير معتمد</th>
-            <th>ملاحظات</th>
-          </tr>
-        </thead>
-        <tbody id="body"></tbody>
-        <tfoot>
-          <tr>
-            <td>المجموع</td>
-            <td id="t">0</td>
-            <td id="a">0</td>
-            <td id="p">0</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
+  <div class="sheet">
+    <div class="report-header">
+      <div>
+        <h1>برامج استبدالات الأتمتة</h1>
+        <p class="sub">التقرير الأسبوعي لمتابعة الأداء والاعتمادات</p>
+      </div>
+      <div class="header-meta">
+        <div>تاريخ الإصدار: <span id="todayDate"></span></div>
+        <div>نموذج متابعة رسمي</div>
+      </div>
     </div>
 
-    <textarea id="out" readonly></textarea>
-    <div class="actions">
-      <button class="wa" type="button" onclick="sendWA()">إرسال عبر واتساب</button>
-      <button class="cp" type="button" onclick="copyMsg()">نسخ الرسالة</button>
-      <button class="pdf" type="button" onclick="exportPDF()">تصدير PDF</button>
-      <button class="rst" type="button" onclick="resetWeek()">تصفير الأسبوع</button>
+    <div class="content">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="lbl">إجمالي البرامج</div>
+          <div class="val" id="kpiT">0</div>
+        </div>
+        <div class="kpi ok">
+          <div class="lbl">المعتمد</div>
+          <div class="val" id="kpiA">0</div>
+        </div>
+        <div class="kpi warn">
+          <div class="lbl">غير معتمد</div>
+          <div class="val" id="kpiP">0</div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>اليوم</th>
+              <th>الإجمالي</th>
+              <th>المعتمد</th>
+              <th>غير معتمد</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="body"></tbody>
+          <tfoot>
+            <tr>
+              <td>المجموع</td>
+              <td id="t">0</td>
+              <td id="a">0</td>
+              <td id="p">0</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="controls">
+        <textarea id="out" readonly></textarea>
+        <div class="actions">
+          <button class="wa" type="button" onclick="sendWA()">إرسال عبر واتساب</button>
+          <button class="cp" type="button" onclick="copyMsg()">نسخ الرسالة</button>
+          <button class="pdf" type="button" onclick="exportPDF()">تصدير PDF بالهوية</button>
+          <button class="rst" type="button" onclick="resetWeek()">تصفير الأسبوع</button>
+        </div>
+        <div class="msg" id="status"></div>
+      </div>
+
+      <div class="report-footer">
+        تم إنشاء هذا التقرير عبر نظام متابعة برامج استبدالات الأتمتة
+      </div>
     </div>
-    <div class="msg" id="status"></div>
   </div>
 
   <script>
     const days = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-    const key = "auto_report_reset_v2";
+    const key = "auto_report_reset_v3";
+
+    document.getElementById("todayDate").textContent = new Date().toLocaleDateString("ar-SA");
 
     function defaultData() {
       return days.map(d => ({ d, t: 0, a: 0, p: 0, n: "" }));
@@ -106,6 +307,7 @@
         const tr = document.createElement("tr");
 
         const tdDay = document.createElement("td");
+        tdDay.className = "day";
         tdDay.textContent = row.d;
         tr.appendChild(tdDay);
 
@@ -161,6 +363,9 @@
       document.getElementById("t").textContent = t;
       document.getElementById("a").textContent = a;
       document.getElementById("p").textContent = p;
+      document.getElementById("kpiT").textContent = t;
+      document.getElementById("kpiA").textContent = a;
+      document.getElementById("kpiP").textContent = p;
 
       lines.splice(1, 0, `المجموع: ${t} | المعتمد: ${a} | غير معتمد: ${p}`);
       document.getElementById("out").value = lines.join("\n");
